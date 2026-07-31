@@ -18,6 +18,8 @@ export class CurrentUserMiddleware implements NestMiddleware {
     next: NextFunction,
   ): Promise<void> {
     const authorization = request.headers.authorization;
+    // Public endpoints remain accessible when no credentials are supplied.
+    // AuthGuard, not this middleware, decides whether a route requires a user.
     if (!authorization) {
       next();
       return;
@@ -30,6 +32,8 @@ export class CurrentUserMiddleware implements NestMiddleware {
     }
 
     try {
+      // Attach only the verified JWT identity. Services load fresh database
+      // state explicitly when an endpoint needs more than the user's identity.
       request.user = await this.jwtService.verifyAsync<JwtPayload>(token, {
         secret: this.configService.getOrThrow<string>('jwt.secret'),
       });

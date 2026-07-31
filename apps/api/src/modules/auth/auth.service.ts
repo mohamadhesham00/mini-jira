@@ -18,6 +18,8 @@ export class AuthService {
     private readonly passwordHasher: PasswordHasher,
   ) {}
 
+  // ── Authentication flows ───────────────────────────────────────────────────
+
   async register(data: RegisterDto): Promise<AuthResponseDto> {
     const existingUser = await this.usersService.findByEmail(data.email);
     if (existingUser) {
@@ -74,6 +76,8 @@ export class AuthService {
 
     return user;
   }
+
+  // ── Token and response helpers ─────────────────────────────────────────────
 
   private signToken(userId: string, email: string): Promise<string> {
     const payload: JwtPayload = { sub: userId, email };
