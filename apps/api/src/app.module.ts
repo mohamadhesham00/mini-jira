@@ -10,6 +10,7 @@ import { ResponseInterceptor } from './common/interceptors/response.interceptor'
 import { CurrentUserMiddleware } from './common/middleware/current-user.middleware';
 import { HealthModule } from './modules/health/health.module';
 import { DatabaseModule } from './modules/common/database/database.module';
+import { AuthModule } from './modules/auth/auth.module';
 
 @Module({
   imports: [
@@ -31,6 +32,7 @@ import { DatabaseModule } from './modules/common/database/database.module';
     }),
     DatabaseModule,
     HealthModule,
+    AuthModule,
   ],
   controllers: [AppController],
   providers: [
