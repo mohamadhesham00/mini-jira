@@ -1,0 +1,40 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-page: #f6f7f9;
+  --color-surface-muted: #f0f2f5;
+  --color-line: #dde1e7;
+  --color-line-strong: #c8ced7;
+  --color-ink: #18202b;
+  --color-ink-muted: #667181;
+  --color-brand: #315ce8;
+  --color-brand-hover: #264dcc;
+  --color-danger: #c73737;
+  --font-sans: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+@layer base {
+  :root {
+    color-scheme: light;
+    font-synthesis: none;
+    text-rendering: optimizeLegibility;
+  }
+
+  html {
+    min-width: 20rem;
+    background: var(--color-page);
+  }
+
+  body {
+    min-height: 100dvh;
+    margin: 0;
+    background: var(--color-page);
+    color: var(--color-ink);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  button,
+  a {
+    -webkit-tap-highlight-color: transparent;
+  }
+}

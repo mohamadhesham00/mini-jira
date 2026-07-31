@@ -1,0 +1,23 @@
+<header class="mb-6 flex flex-col items-stretch gap-6 sm:flex-row sm:items-end sm:justify-between">
+  <div>
+    <p class="mb-2 text-xs font-bold tracking-[0.08em] text-brand uppercase">Workspace</p>
+    <h1 class="m-0 text-2xl leading-tight font-bold tracking-[-0.035em] text-ink sm:text-[2rem]">
+      Your projects
+    </h1>
+    <p class="mt-2 text-sm text-ink-muted">Projects you own or collaborate on will appear here.</p>
+  </div>
+
+  <button
+    class="inline-flex min-h-9.5 w-full cursor-not-allowed items-center justify-center rounded-md border border-transparent bg-brand px-3.5 py-2 text-sm font-semibold text-white opacity-50 sm:w-auto"
+    type="button"
+    disabled
+  >
+    Create project
+  </button>
+</header>
+
+<app-page-state
+  kind="empty"
+  title="No projects to show"
+  description="Project management will be added in the next feature slice."
+/>

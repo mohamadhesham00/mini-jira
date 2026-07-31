@@ -1,0 +1,43 @@
+<section
+  class="grid min-h-72 place-items-center content-center rounded-xl border border-dashed border-line-strong bg-white p-8 text-center"
+  [attr.aria-busy]="kind() === 'loading'"
+  [attr.aria-live]="kind() === 'loading' ? 'polite' : null"
+>
+  <span
+    class="mb-4 grid size-10 place-items-center rounded-full bg-surface-muted text-lg font-bold text-ink-muted"
+  >
+    @switch (kind()) {
+      @case ('loading') {
+        <span
+          class="size-4 animate-spin rounded-full border-2 border-line-strong border-t-brand motion-reduce:animate-[spin_1.5s_linear_infinite]"
+          aria-hidden="true"
+        ></span>
+        <span class="sr-only">Loading</span>
+      }
+      @case ('empty') {
+        <span aria-hidden="true">+</span>
+      }
+      @case ('error') {
+        <span aria-hidden="true">!</span>
+      }
+    }
+  </span>
+
+  <h2 class="m-0 text-base font-[680] text-ink">{{ title() }}</h2>
+
+  @if (description()) {
+    <p class="mt-2 max-w-lg text-sm leading-6 text-ink-muted">
+      {{ description() }}
+    </p>
+  }
+
+  @if (actionLabel()) {
+    <button
+      class="mt-5 inline-flex min-h-9.5 cursor-pointer items-center justify-center rounded-md border border-line bg-white px-3.5 py-2 text-sm font-semibold text-ink transition-colors hover:border-line-strong hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-brand/20"
+      type="button"
+      (click)="action.emit()"
+    >
+      {{ actionLabel() }}
+    </button>
+  }
+</section>
