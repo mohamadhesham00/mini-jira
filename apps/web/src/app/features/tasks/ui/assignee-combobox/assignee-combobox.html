@@ -1,0 +1,96 @@
+<div class="relative">
+  <button
+    class="flex w-full items-center gap-3 rounded-lg border border-line-strong bg-white px-3.5 text-left text-sm outline-none transition hover:border-slate-400 focus:border-brand focus:ring-3 focus:ring-blue-100"
+    [class.h-10.5]="compact()"
+    [class.h-12]="!compact()"
+    type="button"
+    aria-haspopup="listbox"
+    [attr.aria-expanded]="isOpen()"
+    (click)="toggle($event)"
+  >
+    @if (selectedMember(); as member) {
+      <span
+        class="grid size-7 shrink-0 place-items-center rounded-full bg-blue-50 text-xs font-bold text-brand"
+        >{{ member.user.name.charAt(0).toUpperCase() }}</span
+      >
+      <span class="min-w-0 flex-1"
+        ><span class="block truncate font-semibold text-ink">{{ member.user.name }}</span
+        ><span class="block truncate text-[0.7rem] text-ink-muted">{{
+          member.user.email
+        }}</span></span
+      >
+    } @else {
+      <span class="min-w-0 flex-1 truncate text-ink-muted">{{ placeholder() }}</span>
+    }
+    <svg class="size-4 shrink-0 text-ink-muted" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+      <path
+        d="m6 8 4 4 4-4"
+        stroke="currentColor"
+        stroke-width="1.6"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+    </svg>
+  </button>
+
+  @if (isOpen()) {
+    <div
+      class="absolute top-[calc(100%+0.4rem)] z-50 w-full min-w-72 overflow-hidden rounded-xl border border-line bg-white shadow-[0_18px_45px_rgba(20,29,45,0.16)]"
+      (click)="$event.stopPropagation()"
+    >
+      <div class="border-b border-line p-2.5">
+        <input
+          class="form-input"
+          type="search"
+          autocomplete="off"
+          autofocus
+          aria-label="Search project members"
+          placeholder="Search name or email…"
+          [ngModel]="search()"
+          [ngModelOptions]="{ standalone: true }"
+          (ngModelChange)="search.set($event)"
+        />
+      </div>
+      <div class="max-h-64 overflow-y-auto p-1.5" role="listbox">
+        <button
+          class="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm hover:bg-surface-muted"
+          type="button"
+          role="option"
+          [attr.aria-selected]="!value()"
+          (click)="select('')"
+        >
+          <span class="grid size-8 place-items-center rounded-full bg-surface-muted text-ink-muted"
+            >—</span
+          ><span class="font-semibold text-ink">{{ placeholder() }}</span>
+        </button>
+        @for (member of filteredMembers(); track member.user.id) {
+          <button
+            class="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left hover:bg-blue-50"
+            type="button"
+            role="option"
+            [attr.aria-selected]="value() === member.user.id"
+            (click)="select(member.user.id)"
+          >
+            <span
+              class="grid size-8 shrink-0 place-items-center rounded-full bg-blue-50 text-xs font-bold text-brand"
+              >{{ member.user.name.charAt(0).toUpperCase() }}</span
+            >
+            <span class="min-w-0 flex-1"
+              ><span class="block truncate text-sm font-semibold text-ink">{{
+                member.user.name
+              }}</span
+              ><span class="mt-0.5 block truncate text-xs text-ink-muted">{{
+                member.user.email
+              }}</span></span
+            >
+            @if (value() === member.user.id) {
+              <span class="font-bold text-brand" aria-hidden="true">✓</span>
+            }
+          </button>
+        } @empty {
+          <p class="px-3 py-6 text-center text-sm text-ink-muted">No matching project member.</p>
+        }
+      </div>
+    </div>
+  }
+</div>

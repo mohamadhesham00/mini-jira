@@ -39,6 +39,14 @@ export const routes: Routes = [
             (component) => component.ProjectDetails,
           ),
       },
+      {
+        path: 'projects/:projectId/tasks',
+        title: 'Task board | Mini Jira',
+        loadComponent: () =>
+          import('./features/tasks/pages/task-board/task-board').then(
+            (component) => component.TaskBoard,
+          ),
+      },
     ],
   },
   {

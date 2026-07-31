@@ -39,8 +39,11 @@
           {{ currentProject.description || 'No description has been added yet.' }}
         </p>
       </div>
-      @if (currentProject.role === 'ADMIN') {
-        <div class="flex shrink-0 flex-wrap gap-2">
+      <div class="flex shrink-0 flex-wrap gap-2">
+        <a class="btn-primary no-underline" [routerLink]="['/projects', currentProject.id, 'tasks']"
+          >Open task board</a
+        >
+        @if (currentProject.role === 'ADMIN') {
           <button class="btn-secondary" type="button" (click)="startEditing()">Edit</button
           ><button
             class="btn-danger"
@@ -55,17 +58,17 @@
               Leave project
             </button>
           }
-        </div>
-      } @else if (currentProject.ownerId !== currentUser()?.id) {
-        <button
-          class="btn-danger shrink-0"
-          type="button"
-          [disabled]="saving()"
-          (click)="leaveProject()"
-        >
-          Leave project
-        </button>
-      }
+        } @else if (currentProject.ownerId !== currentUser()?.id) {
+          <button
+            class="btn-danger shrink-0"
+            type="button"
+            [disabled]="saving()"
+            (click)="leaveProject()"
+          >
+            Leave project
+          </button>
+        }
+      </div>
     </div>
     <div
       class="mt-6 flex flex-wrap gap-x-8 gap-y-2 border-t border-line pt-5 text-xs text-ink-muted"
