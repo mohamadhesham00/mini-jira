@@ -1,0 +1,142 @@
+<main class="grid min-h-dvh bg-white lg:grid-cols-[minmax(28rem,0.9fr)_minmax(32rem,1.1fr)]">
+  <section class="flex min-h-dvh items-center px-5 py-10 sm:px-10 lg:px-16">
+    <div class="mx-auto w-full max-w-[27rem]">
+      <a class="mb-9 inline-flex items-center gap-2.5 text-ink no-underline" routerLink="/">
+        <span
+          class="grid size-8 place-items-center rounded-lg bg-brand text-sm font-bold text-white"
+          >M</span
+        >
+        <span class="font-semibold tracking-[-0.02em]">Mini Jira</span>
+      </a>
+
+      <p class="mb-2 text-sm font-semibold text-brand">Get started</p>
+      <h1 class="text-3xl font-bold tracking-[-0.035em] text-ink sm:text-[2.15rem]">
+        Create your account
+      </h1>
+      <p class="mt-3 text-[0.95rem] leading-6 text-ink-muted">
+        Your first project is only a minute away.
+      </p>
+
+      @if (errorMessage()) {
+        <div
+          class="mt-5 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-danger"
+          role="alert"
+        >
+          {{ errorMessage() }}
+        </div>
+      }
+
+      <form class="mt-6 space-y-4" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+        <div>
+          <label class="mb-1.5 block text-sm font-semibold text-ink" for="name">Full name</label>
+          <input
+            class="auth-input"
+            id="name"
+            type="text"
+            autocomplete="name"
+            placeholder="Your name"
+            formControlName="name"
+          />
+          @if (form.controls.name.touched && form.controls.name.invalid) {
+            <p class="mt-1 text-xs text-danger">Use between 2 and 80 characters.</p>
+          }
+        </div>
+
+        <div>
+          <label class="mb-1.5 block text-sm font-semibold text-ink" for="email"
+            >Email address</label
+          >
+          <input
+            class="auth-input"
+            id="email"
+            type="email"
+            autocomplete="email"
+            placeholder="you@company.com"
+            formControlName="email"
+          />
+          @if (form.controls.email.touched && form.controls.email.invalid) {
+            <p class="mt-1 text-xs text-danger">Enter a valid email address.</p>
+          }
+        </div>
+
+        <div>
+          <label class="mb-1.5 block text-sm font-semibold text-ink" for="password">Password</label>
+          <input
+            class="auth-input"
+            id="password"
+            type="password"
+            autocomplete="new-password"
+            placeholder="At least 8 characters"
+            formControlName="password"
+          />
+          @if (form.controls.password.touched && form.controls.password.invalid) {
+            <p class="mt-1 text-xs text-danger">
+              Use 8+ characters with uppercase, lowercase, and a number.
+            </p>
+          }
+        </div>
+
+        <div>
+          <label class="mb-1.5 block text-sm font-semibold text-ink" for="confirmPassword"
+            >Confirm password</label
+          >
+          <input
+            class="auth-input"
+            id="confirmPassword"
+            type="password"
+            autocomplete="new-password"
+            placeholder="Repeat your password"
+            formControlName="confirmPassword"
+          />
+          @if (form.controls.confirmPassword.touched && form.hasError('passwordsMismatch')) {
+            <p class="mt-1 text-xs text-danger">Passwords do not match.</p>
+          }
+        </div>
+
+        <button
+          class="flex h-11 w-full items-center justify-center rounded-lg bg-brand px-4 text-sm font-semibold text-white transition hover:bg-brand-hover disabled:cursor-not-allowed disabled:opacity-60"
+          type="submit"
+          [disabled]="submitting()"
+        >
+          {{ submitting() ? 'Creating account…' : 'Create account' }}
+        </button>
+      </form>
+
+      <p class="mt-5 text-center text-sm text-ink-muted">
+        Already have an account?
+        <a class="font-semibold text-brand no-underline hover:underline" routerLink="/login"
+          >Sign in</a
+        >
+      </p>
+    </div>
+  </section>
+
+  <aside
+    class="relative hidden overflow-hidden bg-[#172554] p-12 text-white lg:flex lg:flex-col lg:justify-between"
+  >
+    <div
+      class="absolute -bottom-32 -left-32 size-[30rem] rounded-full bg-indigo-400/15 blur-3xl"
+    ></div>
+    <p class="relative text-sm font-semibold text-blue-200">Mini Jira</p>
+    <div class="relative max-w-xl">
+      <p class="text-3xl font-semibold leading-[1.25] tracking-[-0.035em]">
+        Plan less. See more. Keep the whole team moving in the same direction.
+      </p>
+      <ul class="mt-8 space-y-4 text-sm text-blue-100">
+        <li class="flex items-center gap-3">
+          <span class="grid size-6 place-items-center rounded-full bg-white/10">✓</span> One place
+          for projects and tasks
+        </li>
+        <li class="flex items-center gap-3">
+          <span class="grid size-6 place-items-center rounded-full bg-white/10">✓</span> Clear
+          ownership and priorities
+        </li>
+        <li class="flex items-center gap-3">
+          <span class="grid size-6 place-items-center rounded-full bg-white/10">✓</span> Built for
+          every screen
+        </li>
+      </ul>
+    </div>
+    <p class="relative text-xs text-blue-300">No setup ceremony required.</p>
+  </aside>
+</main>

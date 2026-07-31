@@ -1,8 +1,25 @@
 import { Routes } from '@angular/router';
+import { authGuard } from './core/auth/auth.guard';
+import { guestGuard } from './core/auth/guest.guard';
 
 export const routes: Routes = [
   {
+    path: 'login',
+    title: 'Sign in | Mini Jira',
+    canActivate: [guestGuard],
+    loadComponent: () =>
+      import('./features/auth/pages/login/login').then((component) => component.Login),
+  },
+  {
+    path: 'register',
+    title: 'Create account | Mini Jira',
+    canActivate: [guestGuard],
+    loadComponent: () =>
+      import('./features/auth/pages/register/register').then((component) => component.Register),
+  },
+  {
     path: '',
+    canActivate: [authGuard],
     loadComponent: () =>
       import('./layout/app-shell/app-shell').then((component) => component.AppShell),
     children: [
@@ -18,6 +35,6 @@ export const routes: Routes = [
   },
   {
     path: '**',
-    redirectTo: '',
+    redirectTo: 'login',
   },
 ];

@@ -15,6 +15,19 @@
       </span>
       <span class="text-[0.9375rem] font-[680] tracking-[-0.01em]"> Mini Jira </span>
     </a>
+    <div class="ml-auto flex items-center gap-3">
+      <div class="hidden text-right sm:block">
+        <p class="text-sm font-semibold leading-4 text-ink">{{ auth.currentUser()?.name }}</p>
+        <p class="mt-1 text-xs leading-3 text-ink-muted">{{ auth.currentUser()?.email }}</p>
+      </div>
+      <button
+        class="rounded-lg border border-line-strong bg-white px-3 py-2 text-sm font-semibold text-ink transition hover:bg-surface-muted"
+        type="button"
+        (click)="logout()"
+      >
+        Sign out
+      </button>
+    </div>
   </header>
 
   <main class="mx-auto w-[calc(100%-1.5rem)] max-w-[76rem] py-6 sm:w-[calc(100%-2rem)] sm:py-8">
