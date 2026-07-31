@@ -53,6 +53,7 @@ export class TaskBoard implements OnInit {
   readonly saving = signal(false);
   readonly errorMessage = signal('');
   readonly actionError = signal('');
+  readonly successMessage = signal('');
   readonly showTaskForm = signal(false);
   readonly editingTask = signal<Task | null>(null);
   readonly auditTask = signal<Task | null>(null);
@@ -167,6 +168,7 @@ export class TaskBoard implements OnInit {
   openCreateForm(status: TaskStatus = 'TODO'): void {
     this.editingTask.set(null);
     this.actionError.set('');
+    this.successMessage.set('');
     this.taskForm.reset({
       title: '',
       description: '',
@@ -181,6 +183,7 @@ export class TaskBoard implements OnInit {
   openEditForm(task: Task): void {
     this.editingTask.set(task);
     this.actionError.set('');
+    this.successMessage.set('');
     this.taskForm.reset({
       title: task.title,
       description: task.description ?? '',
@@ -219,9 +222,12 @@ export class TaskBoard implements OnInit {
 
     this.saving.set(true);
     this.actionError.set('');
+    this.successMessage.set('');
+    const successMessage = this.editingTask() ? 'Task updated.' : 'Task created.';
     request.pipe(finalize(() => this.saving.set(false))).subscribe({
       next: () => {
         this.showTaskForm.set(false);
+        this.successMessage.set(successMessage);
         this.loadTasks();
       },
       error: (error: unknown) => this.actionError.set(this.message(error)),
@@ -232,14 +238,17 @@ export class TaskBoard implements OnInit {
     const status = (event.target as HTMLSelectElement).value as TaskStatus;
     if (status === task.status) return;
     this.saving.set(true);
+    this.successMessage.set('');
     this.tasksApi
       .update(this.projectId, task.id, { status })
       .pipe(finalize(() => this.saving.set(false)))
       .subscribe({
-        next: (updatedTask) =>
+        next: (updatedTask) => {
           this.tasks.update((tasks) =>
             tasks.map((item) => (item.id === updatedTask.id ? updatedTask : item)),
-          ),
+          );
+          this.successMessage.set(`Moved to ${this.statusLabel(updatedTask.status)}.`);
+        },
         error: (error: unknown) => {
           (event.target as HTMLSelectElement).value = task.status;
           this.actionError.set(this.message(error));
@@ -250,6 +259,7 @@ export class TaskBoard implements OnInit {
   deleteTask(task: Task): void {
     if (!this.canDelete(task) || !confirm(`Delete ${task.title}?`)) return;
     this.saving.set(true);
+    this.successMessage.set('');
     this.tasksApi
       .remove(this.projectId, task.id)
       .pipe(finalize(() => this.saving.set(false)))
@@ -257,6 +267,7 @@ export class TaskBoard implements OnInit {
         next: () => {
           this.tasks.update((tasks) => tasks.filter((item) => item.id !== task.id));
           this.total.update((total) => total - 1);
+          this.successMessage.set('Task deleted.');
         },
         error: (error: unknown) => this.actionError.set(this.message(error)),
       });

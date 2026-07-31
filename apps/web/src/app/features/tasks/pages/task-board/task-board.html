@@ -16,7 +16,7 @@
 </header>
 
 <form
-  class="mb-7 grid items-center gap-3 rounded-xl border border-line bg-white p-4 shadow-[0_1px_2px_rgba(20,29,45,0.03)] sm:grid-cols-2 xl:grid-cols-[minmax(16rem,1fr)_11rem_minmax(16rem,0.85fr)_auto_auto]"
+  class="mb-7 grid items-center gap-3 rounded-xl border border-line bg-white p-4 shadow-[0_1px_2px_rgba(20,29,45,0.03)] sm:grid-cols-2 xl:grid-cols-[minmax(14rem,1fr)_10rem_minmax(14rem,0.8fr)_11rem_auto_auto]"
   [formGroup]="filters"
   (ngSubmit)="loadTasks()"
 >
@@ -46,6 +46,16 @@
     placeholder="All assignees"
     (valueChange)="filters.controls.assigneeId.setValue($event)"
   />
+  <div>
+    <label class="sr-only" for="task-sort">Sort tasks</label>
+    <select class="form-input" id="task-sort" formControlName="sort">
+      <option value="updatedAt:desc">Recently updated</option>
+      <option value="createdAt:desc">Newest first</option>
+      <option value="dueDate:asc">Due date</option>
+      <option value="priority:desc">Highest priority</option>
+      <option value="title:asc">Title A–Z</option>
+    </select>
+  </div>
   <label
     class="flex min-h-10.5 items-center gap-2 rounded-lg border border-line-strong px-3 text-sm font-semibold text-ink"
     ><input class="size-4 accent-brand" type="checkbox" formControlName="overdue" /> Overdue</label
@@ -61,6 +71,9 @@
 }
 @if (actionError()) {
   <p class="alert-error mb-5" role="alert">{{ actionError() }}</p>
+}
+@if (successMessage()) {
+  <p class="alert-success mb-5" role="status">{{ successMessage() }}</p>
 }
 
 @if (loading()) {
