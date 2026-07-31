@@ -22,6 +22,7 @@ import {
   TaskPriority,
   TaskSortBy,
   TaskStatus,
+  TaskStatusAudit,
 } from '../../models/task';
 import { AssigneeCombobox } from '../../ui/assignee-combobox/assignee-combobox';
 
@@ -54,6 +55,9 @@ export class TaskBoard implements OnInit {
   readonly actionError = signal('');
   readonly showTaskForm = signal(false);
   readonly editingTask = signal<Task | null>(null);
+  readonly auditTask = signal<Task | null>(null);
+  readonly statusAudit = signal<TaskStatusAudit[]>([]);
+  readonly auditLoading = signal(false);
   readonly total = signal(0);
   readonly filters = new FormGroup({
     search: new FormControl('', { nonNullable: true }),
@@ -256,6 +260,31 @@ export class TaskBoard implements OnInit {
         },
         error: (error: unknown) => this.actionError.set(this.message(error)),
       });
+  }
+
+  openStatusAudit(task: Task): void {
+    this.auditTask.set(task);
+    this.statusAudit.set([]);
+    this.auditLoading.set(true);
+    this.actionError.set('');
+    this.tasksApi
+      .statusAudit(this.projectId, task.id)
+      .pipe(finalize(() => this.auditLoading.set(false)))
+      .subscribe({
+        next: (audit) => this.statusAudit.set(audit),
+        error: (error: unknown) => {
+          this.auditTask.set(null);
+          this.actionError.set(this.message(error));
+        },
+      });
+  }
+
+  closeStatusAudit(): void {
+    this.auditTask.set(null);
+  }
+
+  statusLabel(status: TaskStatus): string {
+    return status === 'IN_PROGRESS' ? 'In progress' : status === 'TODO' ? 'To do' : 'Done';
   }
 
   canDelete(task: Task): boolean {

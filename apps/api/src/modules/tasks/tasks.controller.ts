@@ -24,6 +24,7 @@ import type { JwtPayload } from '../../common/interfaces/jwt-payload.interface';
 import { CreateTaskDto } from './dto/create-task.dto';
 import { ListTasksDto } from './dto/list-tasks.dto';
 import { TaskResponseDto } from './dto/task-response.dto';
+import { TaskStatusAuditResponseDto } from './dto/task-status-audit-response.dto';
 import { UpdateTaskDto } from './dto/update-task.dto';
 import { TasksService } from './tasks.service';
 
@@ -68,6 +69,16 @@ export class TasksController {
     @Param('taskId', ParseUUIDPipe) taskId: string,
   ) {
     return this.tasksService.findOne(projectId, taskId, user.sub);
+  }
+
+  @Get(':taskId/status-audit')
+  @ApiOkResponse({ type: TaskStatusAuditResponseDto, isArray: true })
+  findStatusAudit(
+    @CurrentUser() user: JwtPayload,
+    @Param('projectId', ParseUUIDPipe) projectId: string,
+    @Param('taskId', ParseUUIDPipe) taskId: string,
+  ) {
+    return this.tasksService.findStatusAudit(projectId, taskId, user.sub);
   }
 
   @Patch(':taskId')

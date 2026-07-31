@@ -6,6 +6,7 @@ import { PrismaService } from '../common/database/prisma.service';
 import { CreateTaskDto } from './dto/create-task.dto';
 import { ListTasksDto, TaskSortBy } from './dto/list-tasks.dto';
 import { TaskResponseDto } from './dto/task-response.dto';
+import { TaskStatusAuditResponseDto } from './dto/task-status-audit-response.dto';
 import { UpdateTaskDto } from './dto/update-task.dto';
 
 const publicUserSelect = {
@@ -125,30 +126,66 @@ export class TasksService {
     data: UpdateTaskDto,
   ): Promise<TaskResponseDto> {
     await this.requireMembership(projectId, userId);
-    await this.findTask(projectId, taskId);
+    const existingTask = await this.findTask(projectId, taskId);
     if (data.assigneeId !== undefined) {
       await this.validateAssignee(projectId, data.assigneeId);
     }
 
     // Explicit null values clear optional fields. Undefined values are omitted
     // so PATCH requests do not accidentally erase existing task data.
-    const task = await this.prisma.task.update({
-      where: { id: taskId },
-      data: {
-        ...data,
-        ...(data.description !== undefined
-          ? { description: data.description || null }
-          : {}),
-        ...(data.dueDate !== undefined
-          ? { dueDate: data.dueDate ? new Date(data.dueDate) : null }
-          : {}),
-        ...(data.assigneeId !== undefined
-          ? { assigneeId: data.assigneeId || null }
-          : {}),
-      },
-      include: taskInclude,
+    const task = await this.prisma.$transaction(async (transaction) => {
+      const updatedTask = await transaction.task.update({
+        where: { id: taskId },
+        data: {
+          ...data,
+          ...(data.description !== undefined
+            ? { description: data.description || null }
+            : {}),
+          ...(data.dueDate !== undefined
+            ? { dueDate: data.dueDate ? new Date(data.dueDate) : null }
+            : {}),
+          ...(data.assigneeId !== undefined
+            ? { assigneeId: data.assigneeId || null }
+            : {}),
+        },
+        include: taskInclude,
+      });
+
+      // Only real transitions are audited; editing another field while sending
+      // the same status does not create misleading history entries.
+      if (data.status && data.status !== existingTask.status) {
+        await transaction.taskStatusAudit.create({
+          data: {
+            taskId,
+            changedById: userId,
+            fromStatus: existingTask.status,
+            toStatus: data.status,
+          },
+        });
+      }
+      return updatedTask;
     });
     return this.toTaskResponse(task);
+  }
+
+  async findStatusAudit(
+    projectId: string,
+    taskId: string,
+    userId: string,
+  ): Promise<TaskStatusAuditResponseDto[]> {
+    await this.requireMembership(projectId, userId);
+    await this.findTask(projectId, taskId);
+    return this.prisma.taskStatusAudit.findMany({
+      where: { taskId },
+      select: {
+        id: true,
+        fromStatus: true,
+        toStatus: true,
+        createdAt: true,
+        changedBy: { select: publicUserSelect },
+      },
+      orderBy: { createdAt: 'desc' },
+    });
   }
 
   async remove(

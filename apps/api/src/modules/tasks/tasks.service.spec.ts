@@ -12,6 +12,8 @@ describe('TasksService', () => {
   const taskUpdate = jest.fn();
   const taskDelete = jest.fn();
   const taskCount = jest.fn();
+  const statusAuditCreate = jest.fn();
+  const statusAuditFindMany = jest.fn();
   const transaction = jest.fn();
   const prisma = {
     projectMembership: { findUnique: membershipFindUnique },
@@ -22,6 +24,10 @@ describe('TasksService', () => {
       update: taskUpdate,
       delete: taskDelete,
       count: taskCount,
+    },
+    taskStatusAudit: {
+      create: statusAuditCreate,
+      findMany: statusAuditFindMany,
     },
     $transaction: transaction,
   } as unknown as PrismaService;
@@ -178,6 +184,10 @@ describe('TasksService', () => {
       assignee: null,
       dueDate: null,
     });
+    transaction.mockImplementationOnce(
+      (callback: (client: typeof prisma) => Promise<unknown>) =>
+        callback(prisma),
+    );
 
     await expect(
       service.update(task.projectId, task.id, creator.id, {
@@ -191,6 +201,54 @@ describe('TasksService', () => {
           assigneeId: null,
           dueDate: null,
         }) as object,
+      }),
+    );
+  });
+
+  it('records a status transition with the user who made it', async () => {
+    membershipFindUnique.mockResolvedValue(membership);
+    taskFindFirst.mockResolvedValue(task);
+    taskUpdate.mockResolvedValue({ ...task, status: TaskStatus.IN_PROGRESS });
+    statusAuditCreate.mockResolvedValue({});
+    transaction.mockImplementationOnce(
+      (callback: (client: typeof prisma) => Promise<unknown>) =>
+        callback(prisma),
+    );
+
+    await service.update(task.projectId, task.id, creator.id, {
+      status: TaskStatus.IN_PROGRESS,
+    });
+
+    expect(statusAuditCreate).toHaveBeenCalledWith({
+      data: {
+        taskId: task.id,
+        changedById: creator.id,
+        fromStatus: TaskStatus.TODO,
+        toStatus: TaskStatus.IN_PROGRESS,
+      },
+    });
+  });
+
+  it('returns newest status changes to project members', async () => {
+    membershipFindUnique.mockResolvedValue(membership);
+    taskFindFirst.mockResolvedValue(task);
+    statusAuditFindMany.mockResolvedValue([
+      {
+        id: 'audit-id',
+        fromStatus: TaskStatus.TODO,
+        toStatus: TaskStatus.DONE,
+        changedBy: creator,
+        createdAt: task.updatedAt,
+      },
+    ]);
+
+    await expect(
+      service.findStatusAudit(task.projectId, task.id, creator.id),
+    ).resolves.toHaveLength(1);
+    expect(statusAuditFindMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { taskId: task.id },
+        orderBy: { createdAt: 'desc' },
       }),
     );
   });

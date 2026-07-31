@@ -28,6 +28,14 @@ export interface TaskInput {
   assigneeId?: string | null;
 }
 
+export interface TaskStatusAudit {
+  id: string;
+  fromStatus: TaskStatus;
+  toStatus: TaskStatus;
+  changedBy: AuthUser;
+  createdAt: string;
+}
+
 export interface TaskQuery {
   page: number;
   limit: number;

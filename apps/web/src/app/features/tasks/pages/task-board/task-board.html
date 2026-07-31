@@ -154,6 +154,13 @@
                   <option value="IN_PROGRESS">In progress</option>
                   <option value="DONE">Done</option>
                 </select>
+                <button
+                  class="rounded-md px-2 py-1.5 text-xs font-semibold text-ink-muted hover:bg-surface-muted hover:text-ink"
+                  type="button"
+                  (click)="openStatusAudit(task)"
+                >
+                  History
+                </button>
                 @if (canDelete(task)) {
                   <button
                     class="rounded-md px-2 py-1.5 text-xs font-semibold text-danger hover:bg-red-50"
@@ -181,6 +188,61 @@
       </div>
     }
   </section>
+}
+
+@if (auditTask()) {
+  <div
+    class="fixed inset-0 z-40 grid place-items-end bg-slate-950/35 sm:place-items-center sm:p-5"
+    role="presentation"
+    (mousedown)="closeStatusAudit()"
+  >
+    <section
+      class="max-h-[85dvh] w-full max-w-lg overflow-y-auto rounded-t-2xl bg-white p-5 shadow-2xl sm:rounded-2xl sm:p-7"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="audit-title"
+      (mousedown)="$event.stopPropagation()"
+    >
+      <div class="flex items-start justify-between gap-4">
+        <div>
+          <p class="text-xs font-bold tracking-wide text-brand uppercase">Status history</p>
+          <h2 class="mt-1 text-xl font-bold" id="audit-title">{{ auditTask()?.title }}</h2>
+        </div>
+        <button
+          type="button"
+          class="text-xl text-ink-muted hover:text-ink"
+          (click)="closeStatusAudit()"
+          aria-label="Close"
+        >
+          &times;
+        </button>
+      </div>
+      @if (auditLoading()) {
+        <div class="grid min-h-32 place-items-center">
+          <span class="size-6 animate-spin rounded-full border-2 border-line-strong border-t-brand"
+            ><span class="sr-only">Loading history</span></span
+          >
+        </div>
+      } @else {
+        <ol class="mt-6 space-y-4">
+          @for (entry of statusAudit(); track entry.id) {
+            <li class="border-l-2 border-brand/25 pl-4">
+              <p class="text-sm font-semibold text-ink">
+                {{ statusLabel(entry.fromStatus) }} &rarr; {{ statusLabel(entry.toStatus) }}
+              </p>
+              <p class="mt-1 text-xs text-ink-muted">
+                {{ entry.changedBy.name }} · {{ entry.createdAt | date: 'medium' }}
+              </p>
+            </li>
+          } @empty {
+            <li class="rounded-lg bg-surface-muted px-4 py-6 text-center text-sm text-ink-muted">
+              No status changes yet.
+            </li>
+          }
+        </ol>
+      }
+    </section>
+  </div>
 }
 
 @if (showTaskForm()) {
