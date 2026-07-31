@@ -31,6 +31,14 @@ export const routes: Routes = [
             (component) => component.WorkspaceHome,
           ),
       },
+      {
+        path: 'projects/:projectId',
+        title: 'Project | Mini Jira',
+        loadComponent: () =>
+          import('./features/projects/pages/project-details/project-details').then(
+            (component) => component.ProjectDetails,
+          ),
+      },
     ],
   },
   {

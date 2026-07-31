@@ -1,0 +1,202 @@
+<a
+  class="mb-6 inline-flex items-center gap-2 text-sm font-semibold text-ink-muted no-underline hover:text-ink"
+  routerLink="/"
+  >← Back to projects</a
+>
+
+@if (loading()) {
+  <app-page-state
+    kind="loading"
+    title="Loading project"
+    description="Fetching the latest project details."
+  />
+} @else if (errorMessage()) {
+  <app-page-state
+    kind="error"
+    title="Project could not be loaded"
+    [description]="errorMessage()"
+    actionLabel="Try again"
+    (action)="load()"
+  />
+} @else if (project(); as currentProject) {
+  <header class="rounded-2xl border border-line bg-white p-5 sm:p-7">
+    <div class="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
+      <div class="min-w-0">
+        <div class="mb-3 flex flex-wrap items-center gap-2">
+          <span
+            class="rounded-md bg-blue-50 px-2 py-1 text-[0.68rem] font-bold tracking-wide text-brand"
+            >{{ currentProject.role }}</span
+          >
+          <span class="text-xs text-ink-muted"
+            >{{ currentProject.memberCount }}
+            {{ currentProject.memberCount === 1 ? 'member' : 'members' }}</span
+          >
+        </div>
+        <h1 class="break-words text-2xl font-bold tracking-[-0.035em] sm:text-[2rem]">
+          {{ currentProject.name }}
+        </h1>
+        <p class="mt-3 max-w-3xl text-sm leading-6 text-ink-muted">
+          {{ currentProject.description || 'No description has been added yet.' }}
+        </p>
+      </div>
+      @if (currentProject.role === 'ADMIN') {
+        <div class="flex shrink-0 flex-wrap gap-2">
+          <button class="btn-secondary" type="button" (click)="startEditing()">Edit</button
+          ><button
+            class="btn-danger"
+            type="button"
+            [disabled]="deleting()"
+            (click)="deleteProject()"
+          >
+            {{ deleting() ? 'Deleting…' : 'Delete' }}
+          </button>
+          @if (currentProject.ownerId !== currentUser()?.id) {
+            <button class="btn-danger" type="button" [disabled]="saving()" (click)="leaveProject()">
+              Leave project
+            </button>
+          }
+        </div>
+      } @else if (currentProject.ownerId !== currentUser()?.id) {
+        <button
+          class="btn-danger shrink-0"
+          type="button"
+          [disabled]="saving()"
+          (click)="leaveProject()"
+        >
+          Leave project
+        </button>
+      }
+    </div>
+    <div
+      class="mt-6 flex flex-wrap gap-x-8 gap-y-2 border-t border-line pt-5 text-xs text-ink-muted"
+    >
+      <span><strong class="text-ink">Owner:</strong> {{ currentProject.owner.name }}</span
+      ><span
+        ><strong class="text-ink">Created:</strong>
+        {{ currentProject.createdAt | date: 'mediumDate' }}</span
+      ><span
+        ><strong class="text-ink">Updated:</strong>
+        {{ currentProject.updatedAt | date: 'mediumDate' }}</span
+      >
+    </div>
+  </header>
+
+  @if (actionError()) {
+    <p class="alert-error mt-5" role="alert">{{ actionError() }}</p>
+  }
+
+  @if (editing()) {
+    <section class="mt-6 rounded-xl border border-line bg-white p-5 sm:p-6">
+      <h2 class="text-lg font-bold">Edit project</h2>
+      <form class="mt-5 grid gap-5" [formGroup]="editForm" (ngSubmit)="updateProject()">
+        <div>
+          <label class="form-label" for="edit-name">Project name</label
+          ><input class="form-input" id="edit-name" formControlName="name" />
+          @if (editForm.controls.name.touched && editForm.controls.name.invalid) {
+            <p class="field-error">Use between 2 and 100 characters.</p>
+          }
+        </div>
+        <div>
+          <label class="form-label" for="edit-description">Description</label
+          ><textarea
+            class="form-input min-h-28 resize-y py-3"
+            id="edit-description"
+            formControlName="description"
+          ></textarea>
+        </div>
+        <div class="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+          <button class="btn-secondary" type="button" (click)="editing.set(false)">Cancel</button
+          ><button class="btn-primary" type="submit" [disabled]="saving()">
+            {{ saving() ? 'Saving…' : 'Save changes' }}
+          </button>
+        </div>
+      </form>
+    </section>
+  }
+
+  <section class="mt-6 rounded-xl border border-line bg-white">
+    <div class="border-b border-line p-5 sm:p-6">
+      <h2 class="text-lg font-bold">Project members</h2>
+      <p class="mt-1 text-sm text-ink-muted">People who can view and work inside this project.</p>
+    </div>
+
+    @if (currentProject.role === 'ADMIN') {
+      <form
+        class="grid gap-3 border-b border-line bg-surface-muted/50 p-5 sm:grid-cols-[minmax(14rem,1fr)_9rem_auto] sm:p-6"
+        [formGroup]="memberForm"
+        (ngSubmit)="addMember()"
+      >
+        <div>
+          <label class="sr-only" for="member-email">Member email</label
+          ><input
+            class="form-input"
+            id="member-email"
+            type="email"
+            placeholder="teammate@company.com"
+            formControlName="email"
+          />
+          @if (memberForm.controls.email.touched && memberForm.controls.email.invalid) {
+            <p class="field-error">Enter a valid account email.</p>
+          }
+        </div>
+        <div>
+          <label class="sr-only" for="member-role">Role</label
+          ><select class="form-input" id="member-role" formControlName="role">
+            <option value="MEMBER">Member</option>
+            <option value="ADMIN" [disabled]="!canPromoteToAdmin()">Admin</option>
+          </select>
+        </div>
+        <button class="btn-primary" type="submit" [disabled]="saving()">Add member</button>
+      </form>
+    }
+
+    <div class="divide-y divide-line">
+      @for (member of members(); track member.user.id) {
+        <article class="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:p-6">
+          <span
+            class="grid size-10 shrink-0 place-items-center rounded-full bg-surface-muted text-sm font-bold text-ink"
+            >{{ member.user.name.charAt(0).toUpperCase() }}</span
+          >
+          <div class="min-w-0 flex-1">
+            <h3 class="truncate text-sm font-semibold">{{ member.user.name }}</h3>
+            <p class="mt-1 truncate text-xs text-ink-muted">{{ member.user.email }}</p>
+          </div>
+          @if (currentProject.role === 'ADMIN') {
+            <div class="flex items-center gap-2">
+              <select
+                class="h-9 rounded-lg border border-line-strong bg-white px-2.5 text-xs font-semibold"
+                [value]="member.role"
+                [disabled]="!canManageRole(member) || saving()"
+                (change)="changeRole(member, $event)"
+                [attr.aria-label]="'Role for ' + member.user.name"
+              >
+                <option value="MEMBER">Member</option>
+                <option value="ADMIN" [disabled]="!canPromoteToAdmin()">Admin</option></select
+              ><button
+                class="rounded-lg px-3 py-2 text-xs font-semibold text-danger hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-40"
+                type="button"
+                [disabled]="!canRemoveMember(member) || saving()"
+                (click)="removeMember(member)"
+              >
+                {{
+                  member.user.id === currentProject.ownerId
+                    ? 'Owner'
+                    : member.user.id === currentUser()?.id
+                      ? 'You'
+                      : member.role === 'ADMIN' && !canRemoveMember(member)
+                        ? 'Admin'
+                        : 'Remove'
+                }}
+              </button>
+            </div>
+          } @else {
+            <span
+              class="rounded-md bg-surface-muted px-2 py-1 text-xs font-semibold text-ink-muted"
+              >{{ member.user.id === currentProject.ownerId ? 'OWNER' : member.role }}</span
+            >
+          }
+        </article>
+      }
+    </div>
+  </section>
+}

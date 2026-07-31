@@ -4,20 +4,199 @@
     <h1 class="m-0 text-2xl leading-tight font-bold tracking-[-0.035em] text-ink sm:text-[2rem]">
       Your projects
     </h1>
-    <p class="mt-2 text-sm text-ink-muted">Projects you own or collaborate on will appear here.</p>
+    <p class="mt-2 text-sm text-ink-muted">The work you own and the teams you collaborate with.</p>
   </div>
-
-  <button
-    class="inline-flex min-h-9.5 w-full cursor-not-allowed items-center justify-center rounded-md border border-transparent bg-brand px-3.5 py-2 text-sm font-semibold text-white opacity-50 sm:w-auto"
-    type="button"
-    disabled
-  >
+  <button class="btn-primary w-full sm:w-auto" type="button" (click)="openCreateForm()">
     Create project
   </button>
 </header>
 
-<app-page-state
-  kind="empty"
-  title="No projects to show"
-  description="Project management will be added in the next feature slice."
-/>
+<form
+  class="mb-6 grid gap-3 rounded-xl border border-line bg-white p-3 sm:grid-cols-[minmax(14rem,1fr)_13rem_auto]"
+  (ngSubmit)="applyFilters()"
+>
+  <div class="relative">
+    <label class="sr-only" for="project-search">Search projects</label>
+    <input
+      class="form-input pr-16"
+      id="project-search"
+      type="search"
+      placeholder="Search by name or description"
+      [formControl]="search"
+    />
+    @if (search.value) {
+      <button
+        class="absolute top-1/2 right-3 -translate-y-1/2 text-xs font-semibold text-ink-muted hover:text-ink"
+        type="button"
+        (click)="clearSearch()"
+      >
+        Clear
+      </button>
+    }
+  </div>
+  <div>
+    <label class="sr-only" for="project-sort">Sort projects</label>
+    <select class="form-input" id="project-sort" [formControl]="sort" (change)="applyFilters()">
+      <option value="updatedAt:desc">Recently updated</option>
+      <option value="createdAt:desc">Newest first</option>
+      <option value="name:asc">Name A–Z</option>
+      <option value="name:desc">Name Z–A</option>
+    </select>
+  </div>
+  <button class="btn-secondary" type="submit">Search</button>
+</form>
+
+@if (loading()) {
+  <app-page-state
+    kind="loading"
+    title="Loading projects"
+    description="Getting your workspace ready."
+  />
+} @else if (errorMessage()) {
+  <app-page-state
+    kind="error"
+    title="Projects could not be loaded"
+    [description]="errorMessage()"
+    actionLabel="Try again"
+    (action)="loadProjects()"
+  />
+} @else if (!projects().length) {
+  <app-page-state
+    kind="empty"
+    title="No projects found"
+    [description]="
+      search.value
+        ? 'Try a different search or clear the filter.'
+        : 'Create your first project and invite your team when you are ready.'
+    "
+    [actionLabel]="search.value ? 'Clear search' : 'Create project'"
+    (action)="search.value ? clearSearch() : openCreateForm()"
+  />
+} @else {
+  <div class="mb-4 flex items-center justify-between text-xs text-ink-muted">
+    <span>{{ total() }} {{ total() === 1 ? 'project' : 'projects' }}</span>
+    <span>Page {{ page() }} of {{ totalPages() }}</span>
+  </div>
+  <section class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3" aria-label="Projects">
+    @for (project of projects(); track project.id) {
+      <a
+        class="group flex min-h-48 flex-col rounded-xl border border-line bg-white p-5 text-ink no-underline transition hover:-translate-y-0.5 hover:border-line-strong hover:shadow-[0_10px_28px_rgba(20,29,45,0.08)]"
+        [routerLink]="['/projects', project.id]"
+      >
+        <div class="flex items-start justify-between gap-3">
+          <span
+            class="rounded-md px-2 py-1 text-[0.68rem] font-bold tracking-wide"
+            [class.bg-blue-50]="project.role === 'ADMIN'"
+            [class.text-brand]="project.role === 'ADMIN'"
+            [class.bg-surface-muted]="project.role === 'MEMBER'"
+            [class.text-ink-muted]="project.role === 'MEMBER'"
+            >{{ project.role === 'ADMIN' ? 'ADMIN' : 'MEMBER' }}</span
+          >
+          <span class="text-xs text-ink-muted"
+            >{{ project.memberCount }} {{ project.memberCount === 1 ? 'member' : 'members' }}</span
+          >
+        </div>
+        <h2 class="mt-5 text-lg font-bold tracking-[-0.02em] group-hover:text-brand">
+          {{ project.name }}
+        </h2>
+        <p class="mt-2 line-clamp-3 text-sm leading-6 text-ink-muted">
+          {{ project.description || 'No description has been added yet.' }}
+        </p>
+        <div
+          class="mt-auto flex items-center justify-between border-t border-line pt-4 text-xs text-ink-muted"
+        >
+          <span>Owner: {{ project.owner.name }}</span>
+          <span aria-hidden="true">→</span>
+        </div>
+      </a>
+    }
+  </section>
+
+  @if (totalPages() > 1) {
+    <nav class="mt-7 flex items-center justify-center gap-3" aria-label="Project pages">
+      <button
+        class="btn-secondary"
+        type="button"
+        [disabled]="page() === 1"
+        (click)="loadProjects(page() - 1)"
+      >
+        Previous
+      </button>
+      <button
+        class="btn-secondary"
+        type="button"
+        [disabled]="page() === totalPages()"
+        (click)="loadProjects(page() + 1)"
+      >
+        Next
+      </button>
+    </nav>
+  }
+}
+
+@if (showCreateForm()) {
+  <div
+    class="fixed inset-0 z-30 grid place-items-end bg-slate-950/35 p-0 sm:place-items-center sm:p-5"
+    role="presentation"
+    (mousedown)="closeCreateForm()"
+  >
+    <section
+      class="w-full max-w-lg rounded-t-2xl bg-white p-5 shadow-2xl sm:rounded-2xl sm:p-7"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="create-project-title"
+      (mousedown)="$event.stopPropagation()"
+    >
+      <div class="flex items-start justify-between gap-4">
+        <div>
+          <p class="text-xs font-bold tracking-wide text-brand uppercase">New project</p>
+          <h2 class="mt-1 text-xl font-bold" id="create-project-title">What are you working on?</h2>
+        </div>
+        <button
+          class="text-xl leading-none text-ink-muted hover:text-ink"
+          type="button"
+          aria-label="Close"
+          (click)="closeCreateForm()"
+        >
+          ×
+        </button>
+      </div>
+      @if (createError()) {
+        <p class="alert-error mt-5" role="alert">{{ createError() }}</p>
+      }
+      <form class="mt-6 space-y-5" [formGroup]="createForm" (ngSubmit)="createProject()">
+        <div>
+          <label class="form-label" for="project-name">Project name</label
+          ><input
+            class="form-input"
+            id="project-name"
+            formControlName="name"
+            placeholder="e.g. Website launch"
+          />
+          @if (createForm.controls.name.touched && createForm.controls.name.invalid) {
+            <p class="field-error">Use between 2 and 100 characters.</p>
+          }
+        </div>
+        <div>
+          <label class="form-label" for="project-description"
+            >Description <span class="font-normal text-ink-muted">(optional)</span></label
+          ><textarea
+            class="form-input min-h-28 resize-y py-3"
+            id="project-description"
+            formControlName="description"
+            placeholder="What does success look like?"
+          ></textarea>
+          @if (createForm.controls.description.touched && createForm.controls.description.invalid) {
+            <p class="field-error">Keep the description under 2,000 characters.</p>
+          }
+        </div>
+        <div class="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+          <button class="btn-secondary" type="button" (click)="closeCreateForm()">Cancel</button
+          ><button class="btn-primary" type="submit" [disabled]="submitting()">
+            {{ submitting() ? 'Creating…' : 'Create project' }}
+          </button>
+        </div>
+      </form>
+    </section>
+  </div>
+}
