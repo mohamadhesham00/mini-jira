@@ -7,13 +7,52 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+// ── Identity and authentication ──────────────────────────────────────────────
+
 model User {
-  id           String   @id @default(uuid()) @db.Uuid
-  name         String   @db.VarChar(80)
-  email        String   @unique @db.VarChar(254)
-  passwordHash String   @map("password_hash") @db.VarChar(60)
-  createdAt    DateTime @default(now()) @map("created_at")
-  updatedAt    DateTime @updatedAt @map("updated_at")
+  id                 String              @id @default(uuid()) @db.Uuid
+  name               String              @db.VarChar(80)
+  email              String              @unique @db.VarChar(254)
+  passwordHash       String              @map("password_hash") @db.VarChar(60)
+  createdAt          DateTime            @default(now()) @map("created_at")
+  updatedAt          DateTime            @updatedAt @map("updated_at")
+  ownedProjects      Project[]           @relation("ProjectOwner")
+  projectMemberships ProjectMembership[]
 
   @@map("users")
+}
+
+// ── Projects and project-scoped authorization ────────────────────────────────
+
+model Project {
+  id          String              @id @default(uuid()) @db.Uuid
+  name        String              @db.VarChar(100)
+  description String?             @db.VarChar(2000)
+  ownerId     String              @map("owner_id") @db.Uuid
+  owner       User                @relation("ProjectOwner", fields: [ownerId], references: [id], onDelete: Cascade)
+  memberships ProjectMembership[]
+  createdAt   DateTime            @default(now()) @map("created_at")
+  updatedAt   DateTime            @updatedAt @map("updated_at")
+
+  @@index([ownerId])
+  @@map("projects")
+}
+
+model ProjectMembership {
+  projectId String      @map("project_id") @db.Uuid
+  userId    String      @map("user_id") @db.Uuid
+  role      ProjectRole @default(MEMBER)
+  project   Project     @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  user      User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime    @default(now()) @map("created_at")
+  updatedAt DateTime    @updatedAt @map("updated_at")
+
+  @@id([projectId, userId])
+  @@index([userId])
+  @@map("project_memberships")
+}
+
+enum ProjectRole {
+  ADMIN
+  MEMBER
 }

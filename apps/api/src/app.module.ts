@@ -11,6 +11,7 @@ import { CurrentUserMiddleware } from './common/middleware/current-user.middlewa
 import { HealthModule } from './modules/health/health.module';
 import { DatabaseModule } from './modules/common/database/database.module';
 import { AuthModule } from './modules/auth/auth.module';
+import { ProjectsModule } from './modules/projects/projects.module';
 
 @Module({
   imports: [
@@ -33,6 +34,7 @@ import { AuthModule } from './modules/auth/auth.module';
     DatabaseModule,
     HealthModule,
     AuthModule,
+    ProjectsModule,
   ],
   controllers: [AppController],
   providers: [
